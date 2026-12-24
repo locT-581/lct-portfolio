@@ -110,6 +110,15 @@ function extractLighthouseMetrics(
 export const onRequest = defineMiddleware(async (context, next) => {
   const url = new URL(context.request.url);
 
+  // This Worker is only used as the CMS (the public site is core-fe), so send
+  // the bundled template pages to the admin, which handles login itself.
+  if (
+    (context.request.method === "GET" || context.request.method === "HEAD") &&
+    /^\/(?:(?:about|contact|work(?:\/[^/]+)?|rss\.xml)\/?)?$/.test(url.pathname)
+  ) {
+    return context.redirect("/_emdash/admin", 302);
+  }
+
   // 0. Handle CORS preflight for all media / API requests (needed for Lighthouse Viewer, PageSpeed, etc.)
   if (context.request.method === "OPTIONS") {
     return new Response(null, {
